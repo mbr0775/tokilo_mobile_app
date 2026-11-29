@@ -59,5 +59,12 @@ behavior and do not prove the new customer-only build is installed or published.
 - Dart analysis completed with no errors or warnings; 167 informational findings
   remain in the existing project.
 - No connected Android device was available for installation during this change.
-- The signed Android release build is tracked separately; no Play upload has
-  been performed by this work.
+- The signed arm64 release APK built successfully with Gradle offline using
+  Android Studio's JDK 21, after the initial online dependency download stalled.
+  Artifact: `.release/tokilo-customer-only-1.0.0-4-arm64.apk`, version 1.0.0,
+  split APK version code 2004, target API 36. Signature and 16 KB ZIP alignment
+  verified. SHA-256: `BC82AEF329522181A8F7D485362CA4E2EBB41B0E6DF39AB392EA1F3846883E8A`.
+  The older `build/app/outputs/flutter-apk` copy may still be version 3; use the
+  new named artifact or rebuild before installing.
+- GitHub CI passed for code commit `91754ea4bdc4e333868cda1aaaf9f714df7cc86b`
+  on branch `codex/customer-app-only`. No Play upload was performed.
