@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:tokilo/admin/constants/admin_constants.dart';
+import 'package:tokilo/core/constants/support_identity.dart';
 import 'package:tokilo/features/auth/screens/splash_screen.dart';
 
 void main() {
@@ -31,12 +31,7 @@ void main() {
       initialLocation: '/splash',
       routes: [
         GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
-        for (final path in [
-          '/onboarding',
-          '/login',
-          '/home',
-          '/admin/dashboard',
-        ])
+        for (final path in ['/onboarding', '/login', '/home'])
           GoRoute(
             path: path,
             builder: (_, _) => Scaffold(body: Text(path)),
@@ -98,10 +93,10 @@ void main() {
     await checkDestination(tester, '/home');
   });
 
-  testWidgets('restored admin session reaches its dashboard immediately', (
+  testWidgets('restored support operator session reaches customer home', (
     tester,
   ) async {
-    await restoreUser(AdminConstants.adminEmail);
-    await checkDestination(tester, '/admin/dashboard');
+    await restoreUser(SupportIdentity.email);
+    await checkDestination(tester, '/home');
   });
 }

@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import '../../admin/navigation/admin_router.dart';
 import 'image_gallery_viewer.dart';
 import 'top_status_actions.dart';
 import 'tokilo_motion.dart';
@@ -14,8 +12,7 @@ class StudioColors {
 }
 
 class StudioHeader extends StatelessWidget {
-  const StudioHeader({super.key, this.showAdmin = false});
-  final bool showAdmin;
+  const StudioHeader({super.key});
   @override
   Widget build(BuildContext context) => Row(
     children: [
@@ -30,21 +27,7 @@ class StudioHeader extends StatelessWidget {
           ),
         ),
       ),
-      if (showAdmin && isAdminUser())
-        IconButton(
-          tooltip: 'Admin workspace',
-          onPressed: () => context.go('/admin/dashboard'),
-          icon: const Icon(
-            Icons.dashboard_outlined,
-            color: StudioColors.ink,
-            size: 22,
-          ),
-        ),
-      TopStatusActions(
-        isAdmin: isAdminUser(),
-        iconColor: StudioColors.ink,
-        compact: true,
-      ),
+      TopStatusActions(iconColor: StudioColors.ink, compact: true),
     ],
   );
 }

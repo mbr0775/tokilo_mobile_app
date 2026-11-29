@@ -32,10 +32,13 @@ class ChatRepository {
   }
 
   Future<void> verifyConversation(String id) async {
+    final userId = client.auth.currentUser?.id;
+    if (userId == null) throw StateError('Sign in to open support');
     final row = await client
         .from('conversations')
         .select('id')
         .eq('id', id)
+        .eq('client_id', userId)
         .maybeSingle()
         .timeout(const Duration(seconds: 12));
     if (row == null) throw StateError('Conversation unavailable');

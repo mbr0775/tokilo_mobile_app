@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../admin/constants/admin_constants.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/widgets/tech_scene.dart';
 import '../../../core/constants/app_strings.dart';
@@ -47,13 +46,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (!mounted) return;
 
-      final email = _emailController.text.trim().toLowerCase();
-
-      if (email == AdminConstants.adminEmail.toLowerCase()) {
-        context.go('/admin/dashboard');
-      } else {
-        context.go('/home');
-      }
+      context.go('/home');
     } on AuthException catch (e) {
       if (mounted) _showError(e.message);
     } catch (_) {

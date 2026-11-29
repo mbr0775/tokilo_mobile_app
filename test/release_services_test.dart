@@ -52,6 +52,24 @@ http.Response jsonResponse(Object? data, [int status = 200]) => http.Response(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test(
+    'customer support rejects another account conversation even for a privileged session',
+    () async {
+      final client = makeClient((request) async {
+        expect(request.url.path, '/rest/v1/conversations');
+        expect(request.url.queryParameters['id'], 'eq.$conversationId');
+        expect(request.url.queryParameters['client_id'], 'eq.$userId');
+        return jsonResponse(null);
+      });
+      addTearDown(client.dispose);
+      await signIn(client);
+      await expectLater(
+        ChatRepository(client).verifyConversation(conversationId),
+        throwsStateError,
+      );
+    },
+  );
+
+  test(
     'deletion only signs out after a matching successful server acknowledgement',
     () async {
       var reply = <String, Object?>{'success': false};

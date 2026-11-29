@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../../admin/navigation/admin_router.dart';
 import '../../../core/widgets/studio_ui.dart';
 import '../../../core/widgets/tokilo_motion.dart';
 
@@ -83,7 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               const Padding(
                 padding: EdgeInsets.fromLTRB(20, 8, 14, 0),
-                child: StudioHeader(showAdmin: true),
+                child: StudioHeader(),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 18, 24, 20),
@@ -270,9 +269,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     _QuickLink(
                       icon: Icons.chat_bubble_outline_rounded,
                       label: 'Messages',
-                      onTap: () => context.push(
-                        isAdminUser() ? '/admin/messages' : '/chat',
-                      ),
+                      onTap: () => context.push('/chat'),
                     ),
                     const SizedBox(width: 10),
                     _QuickLink(
@@ -318,10 +315,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 24),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: _StudioInvitation(
-                  onTap: () =>
-                      context.push(isAdminUser() ? '/admin/messages' : '/chat'),
-                ),
+                child: _StudioInvitation(onTap: () => context.push('/chat')),
               ),
             ],
           ),

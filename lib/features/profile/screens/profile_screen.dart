@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/constants/support_identity.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../admin/navigation/admin_router.dart';
 import 'about_tokilo_screen.dart';
 import '../../../core/widgets/tokilo_motion.dart';
 import '../../../core/services/account_service.dart';
@@ -70,7 +70,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _deleteAccount(BuildContext context) async {
     if (_busy) return;
-    if (isAdminUser()) {
+    if (SupportIdentity.isCurrentAccount) {
       await _openPolicy('/delete-account');
       return;
     }
@@ -253,8 +253,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   title: const Text('Help & support'),
                   trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () =>
-                      context.push(isAdminUser() ? '/admin/messages' : '/chat'),
+                  onTap: () => context.push('/chat'),
                 ),
                 const Divider(indent: 60),
                 ListTile(

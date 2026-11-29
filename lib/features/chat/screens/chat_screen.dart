@@ -6,23 +6,16 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/constants/support_identity.dart';
 
-import '../../../admin/constants/admin_constants.dart';
 import '../../../core/constants/app_colors.dart';
 import '../models/chat_models.dart';
 import '../chat_repository.dart';
 
 class ChatScreen extends StatefulWidget {
   final String? conversationId;
-  final String? clientName;
-  final String? clientEmail;
 
-  const ChatScreen({
-    super.key,
-    this.conversationId,
-    this.clientName,
-    this.clientEmail,
-  });
+  const ChatScreen({super.key, this.conversationId});
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -71,26 +64,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   Timer? _uiRefreshTimer;
   Timer? _reloadDebounceTimer;
 
-  bool get _isAdmin {
-    final email = _supabase.auth.currentUser?.email ?? '';
-    return email.toLowerCase() == AdminConstants.adminEmail.toLowerCase();
-  }
-
   bool get _isBusy => _isSending || _isUploadingAttachment;
-
-  String get _appBarTitle {
-    if (_isAdmin) {
-      return widget.clientName ?? widget.clientEmail ?? 'Client Chat';
-    }
-    return 'Tokilo Support';
-  }
-
-  String get _defaultSubtitle {
-    if (_isAdmin) {
-      return widget.clientEmail ?? 'Client conversation';
-    }
-    return 'Private support conversation';
-  }
+  String get _appBarTitle => 'Tokilo Support';
+  String get _defaultSubtitle => 'Private support conversation';
 
   String get _statusSubtitle {
     if (_otherOnline) return 'Online';
@@ -140,6 +116,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
       if (user == null) {
         throw Exception('User not logged in');
+      }
+
+      if (SupportIdentity.isCurrentAccount) {
+        if (mounted)
+          setState(() {
+            _isLoading = false;
+            _errorMessage =
+                'Customer support replies are managed in the separate web admin workspace.';
+          });
+        return;
       }
 
       if (_conversationId == null || _conversationId!.isEmpty) {
@@ -244,21 +230,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final id = _conversationId;
     if (id == null || id.isEmpty) return null;
 
-    if (_isAdmin) {
-      final conversation = await _supabase
-          .from('conversations')
-          .select('client_id')
-          .eq('id', id)
-          .maybeSingle()
-          .timeout(const Duration(seconds: 8));
-
-      return conversation?['client_id']?.toString();
-    }
-
     final adminStatus = await _supabase
         .from('user_status')
         .select('user_id')
-        .eq('email', AdminConstants.adminEmail)
+        .eq('email', SupportIdentity.email)
         .maybeSingle()
         .timeout(const Duration(seconds: 8));
 
@@ -367,17 +342,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     } catch (_) {}
   }
 
-  Future<void> _sendPushForInsertedMessage(String messageId) async {
-    if (!_isAdmin) return;
-    try {
-      await _supabase.functions
-          .invoke('send-chat-push', body: {'message_id': messageId})
-          .timeout(const Duration(seconds: 15));
-    } catch (_) {
-      /* Message delivery is independent of push delivery. */
-    }
-  }
-
   Future<void> _sendMessage() async {
     final text = _msgCtrl.text.trim();
     final id = _conversationId;
@@ -391,11 +355,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
     setState(() => _isSending = true);
     try {
-      final sentId = await _repository.sendText(_pendingText!);
+      await _repository.sendText(_pendingText!);
       _pendingText = null;
       if (!mounted) return;
       if (_msgCtrl.text.trim() == text) _msgCtrl.clear();
-      unawaited(_sendPushForInsertedMessage(sentId));
       await _safeRefresh();
       _scrollToBottom();
     } catch (_) {
@@ -471,7 +434,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     setState(() => _isUploadingAttachment = true);
     try {
       final name = _sanitizeFileName(image.name);
-      final sentId = await _repository.sendImage(
+      await _repository.sendImage(
         conversationId: id,
         id: _pendingImageId!,
         fileName: name,
@@ -481,7 +444,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _pendingImage = null;
       _pendingImageId = null;
       if (!mounted) return;
-      unawaited(_sendPushForInsertedMessage(sentId));
       await _safeRefresh();
       _scrollToBottom();
     } on ArgumentError {
@@ -538,11 +500,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       return;
     }
 
-    if (_isAdmin) {
-      context.go('/admin/dashboard');
-    } else {
-      context.go('/feed');
-    }
+    context.go('/feed');
   }
 
   Future<void> _retry() async {
@@ -587,7 +545,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               backgroundColor: const Color(0xFFE7F2F1),
               foregroundColor: AppColors.primary,
               child: Text(
-                _isAdmin ? 'C' : 'T',
+                'T',
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),

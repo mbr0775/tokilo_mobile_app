@@ -4,8 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
-import '../../admin/constants/admin_constants.dart';
+import '../constants/support_identity.dart';
 
 class UserPresenceService {
   UserPresenceService._();
@@ -16,7 +15,10 @@ class UserPresenceService {
   Timer? _heartbeatTimer;
 
   Future<void> start() async {
-    if (_supabase.auth.currentUser == null || _heartbeatTimer != null) return;
+    if (_supabase.auth.currentUser == null ||
+        SupportIdentity.isCurrentAccount ||
+        _heartbeatTimer != null)
+      return;
     _heartbeatTimer = Timer.periodic(
       const Duration(seconds: 25),
       (_) => setOnline(),
@@ -32,14 +34,12 @@ class UserPresenceService {
 
   Future<void> setOnline() async {
     final user = _supabase.auth.currentUser;
-    if (user == null) return;
+    if (user == null || SupportIdentity.isCurrentAccount) return;
 
     final meta = user.userMetadata;
     final email = user.email ?? '';
     final displayName = meta?['full_name']?.toString() ?? email;
-    final role = email.toLowerCase() == AdminConstants.adminEmail.toLowerCase()
-        ? 'admin'
-        : 'client';
+    const role = 'client';
 
     await _updateStatus({
       'user_id': user.id,
@@ -54,7 +54,7 @@ class UserPresenceService {
 
   Future<void> setOffline() async {
     final user = _supabase.auth.currentUser;
-    if (user == null) return;
+    if (user == null || SupportIdentity.isCurrentAccount) return;
 
     await _updateStatus({
       'user_id': user.id,

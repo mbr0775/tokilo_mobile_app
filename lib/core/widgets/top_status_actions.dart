@@ -6,17 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../admin/constants/admin_constants.dart';
 import '../constants/app_colors.dart';
 
 class TopStatusActions extends StatefulWidget {
-  final bool isAdmin;
   final Color iconColor;
   final bool compact;
 
   const TopStatusActions({
     super.key,
-    required this.isAdmin,
     this.iconColor = Colors.white,
     this.compact = false,
   });
@@ -37,28 +34,11 @@ class _TopStatusActionsState extends State<TopStatusActions> {
   RealtimeChannel? _conversationChannel;
   Timer? _debounceTimer;
 
-  bool get _isAdminByEmail {
-    final email = _supabase.auth.currentUser?.email ?? '';
-    return email.toLowerCase() == AdminConstants.adminEmail.toLowerCase();
-  }
-
-  bool get _isAdminEffective => widget.isAdmin || _isAdminByEmail;
-
   @override
   void initState() {
     super.initState();
     _loadCounts();
     _subscribeRealtime();
-  }
-
-  @override
-  void didUpdateWidget(covariant TopStatusActions oldWidget) {
-    super.didUpdateWidget(oldWidget);
-
-    if (oldWidget.isAdmin != widget.isAdmin) {
-      _loadCounts();
-      _subscribeRealtime();
-    }
   }
 
   @override
@@ -105,35 +85,23 @@ class _TopStatusActionsState extends State<TopStatusActions> {
         return;
       }
 
-      if (_isAdminEffective) {
-        final data = await _supabase
-            .from('client_projects')
+      final results = await Future.wait([
+        _supabase
+            .from('project_notifications')
             .select('id')
-            .eq('status', 'pending')
-            .timeout(const Duration(seconds: 8));
-
-        if (mounted) {
-          setState(() => _unreadNotifications = (data as List).length);
-        }
-      } else {
-        final results = await Future.wait([
-          _supabase
-              .from('project_notifications')
-              .select('id')
-              .eq('recipient_id', user.id)
-              .eq('is_read', false),
-          _supabase.rpc('tokilo_notification_feed', params: {'p_limit': 1}),
-        ]).timeout(const Duration(seconds: 8));
-        final feed = results[1] as List;
-        final accountUnread = feed.isEmpty
-            ? 0
-            : (feed.first['unread_total'] as num).toInt();
-        if (mounted)
-          setState(
-            () => _unreadNotifications =
-                (results[0] as List).length + accountUnread,
-          );
-      }
+            .eq('recipient_id', user.id)
+            .eq('is_read', false),
+        _supabase.rpc('tokilo_notification_feed', params: {'p_limit': 1}),
+      ]).timeout(const Duration(seconds: 8));
+      final feed = results[1] as List;
+      final accountUnread = feed.isEmpty
+          ? 0
+          : (feed.first['unread_total'] as num).toInt();
+      if (mounted)
+        setState(
+          () => _unreadNotifications =
+              (results[0] as List).length + accountUnread,
+        );
     } catch (_) {
       if (mounted) {
         setState(() => _unreadNotifications = 0);
@@ -149,27 +117,15 @@ class _TopStatusActionsState extends State<TopStatusActions> {
         return;
       }
 
-      if (_isAdminEffective) {
-        final data = await _supabase
-            .from('conversations')
-            .select('id')
-            .eq('is_read_admin', false)
-            .timeout(const Duration(seconds: 8));
+      final data = await _supabase
+          .from('conversations')
+          .select('id')
+          .eq('client_id', user.id)
+          .eq('is_read_client', false)
+          .timeout(const Duration(seconds: 8));
 
-        if (mounted) {
-          setState(() => _unreadMessages = (data as List).length);
-        }
-      } else {
-        final data = await _supabase
-            .from('conversations')
-            .select('id')
-            .eq('client_id', user.id)
-            .eq('is_read_client', false)
-            .timeout(const Duration(seconds: 8));
-
-        if (mounted) {
-          setState(() => _unreadMessages = (data as List).length);
-        }
+      if (mounted) {
+        setState(() => _unreadMessages = (data as List).length);
       }
     } catch (_) {
       if (mounted) {
@@ -182,16 +138,14 @@ class _TopStatusActionsState extends State<TopStatusActions> {
     _notificationChannel?.unsubscribe();
     _conversationChannel?.unsubscribe();
 
-    final mode = _isAdminEffective ? 'admin' : 'client';
+    const mode = 'client';
 
     _notificationChannel = _supabase
         .channel('top_status_notifications_$mode')
         .onPostgresChanges(
           event: PostgresChangeEvent.all,
           schema: 'public',
-          table: _isAdminEffective
-              ? 'client_projects'
-              : 'project_notifications',
+          table: 'project_notifications',
           callback: (_) => _scheduleCountReload(),
         )
         .onPostgresChanges(
@@ -220,11 +174,7 @@ class _TopStatusActionsState extends State<TopStatusActions> {
   }
 
   Future<void> _openNotifications() async {
-    if (_isAdminEffective) {
-      await context.push('/admin/projects');
-    } else {
-      await context.push('/notifications');
-    }
+    await context.push('/notifications');
 
     if (mounted) {
       await _loadNotificationCount();
@@ -232,11 +182,7 @@ class _TopStatusActionsState extends State<TopStatusActions> {
   }
 
   Future<void> _openMessages() async {
-    if (_isAdminEffective) {
-      await context.push('/admin/messages');
-    } else {
-      await context.push('/chat');
-    }
+    await context.push('/chat');
 
     if (mounted) {
       await _loadMessageCount();

@@ -1,6 +1,15 @@
 # tokilo
 
-A new Flutter project.
+Tokilo Business Hub is the customer Flutter application: Feed, Home, Requests,
+Prices, Profile, support chat and account notifications.
+
+The in-app admin panel was removed on 29 November 2026. Management is intended
+for a separate Next.js project. All mobile accounts use customer navigation;
+there are no mobile admin routes, editors or staff inboxes. See
+[Admin separation](docs/admin-separation.md) before continuing that work.
+
+The shared backend and its authorization policies are retained. Removing the
+mobile management UI does not revoke staff permissions in Supabase.
 
 ## Getting Started
 

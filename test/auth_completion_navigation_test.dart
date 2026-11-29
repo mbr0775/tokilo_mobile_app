@@ -336,6 +336,60 @@ void main() {
     expect(errors, isEmpty);
   });
 
+  for (final email in ['customer@example.test', 'mubassirnasar@gmail.com']) {
+    testWidgets('legacy admin links stay in customer navigation for $email', (
+      tester,
+    ) async {
+      await Supabase.instance.client.auth.setInitialSession(
+        jsonEncode({
+          'access_token': 'fixture-access',
+          'refresh_token': 'fixture-refresh',
+          'expires_in': 3600,
+          'token_type': 'bearer',
+          'user': {...user, 'email': email},
+        }),
+      );
+      await renderRouter(tester);
+      for (final path in [
+        '/admin',
+        '/admin/dashboard',
+        '/admin/messages',
+        '/admin/pricing',
+      ]) {
+        AppRouter.router.go(path);
+        await tester.pumpAndSettle();
+        expect(
+          AppRouter.router.routeInformationProvider.value.uri.path,
+          '/home',
+        );
+        expect(find.byTooltip('Admin workspace'), findsNothing);
+        expect(find.text('Admin Panel'), findsNothing);
+      }
+      AppRouter.router.go('/login');
+      await tester.pumpAndSettle();
+      expect(AppRouter.router.routeInformationProvider.value.uri.path, '/feed');
+      expect(
+        requests.where(
+          (r) =>
+              r.url.path.endsWith('/client_projects') &&
+              r.url.queryParameters['status'] == 'eq.pending',
+        ),
+        isEmpty,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('signed-out legacy admin link remains behind sign-in', (
+    tester,
+  ) async {
+    await renderRouter(tester);
+    AppRouter.router.go('/admin/dashboard');
+    await tester.pumpAndSettle();
+    expect(AppRouter.router.routeInformationProvider.value.uri.path, '/login');
+    expect(Supabase.instance.client.auth.currentSession, isNull);
+  });
+
   testWidgets(
     'expired callbacks keep Login and never report successful confirmation',
     (tester) async {

@@ -39,17 +39,12 @@ class _HomeHeroSectionState extends State<HomeHeroSection>
       duration: const Duration(milliseconds: 700),
     );
 
-    _fade = CurvedAnimation(
-      parent: _ctrl,
-      curve: Curves.easeOut,
-    );
+    _fade = CurvedAnimation(parent: _ctrl, curve: Curves.easeOut);
 
     _slide = Tween<Offset>(
       begin: const Offset(0, 0.08),
       end: Offset.zero,
-    ).animate(
-      CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic),
-    );
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic));
 
     _ctrl.forward();
   }
@@ -109,9 +104,7 @@ class _HomeHeroSectionState extends State<HomeHeroSection>
                 ),
               ),
               Positioned.fill(
-                child: CustomPaint(
-                  painter: _HeroPatternPainter(),
-                ),
+                child: CustomPaint(painter: _HeroPatternPainter()),
               ),
               Positioned.fill(
                 child: BackdropFilter(
@@ -177,10 +170,7 @@ class _HomeHeroSectionState extends State<HomeHeroSection>
                             ],
                           ),
                         ),
-                        const TopStatusActions(
-                          isAdmin: false,
-                          iconColor: Colors.white,
-                        ),
+                        const TopStatusActions(iconColor: Colors.white),
                       ],
                     ),
                     const Spacer(),
@@ -283,9 +273,7 @@ class _HeroMiniPill extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white.withOpacity(0.13),
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: Colors.white.withOpacity(0.18),
-          ),
+          border: Border.all(color: Colors.white.withOpacity(0.18)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -315,20 +303,14 @@ class _GlowCircle extends StatelessWidget {
   final double size;
   final Color color;
 
-  const _GlowCircle({
-    required this.size,
-    required this.color,
-  });
+  const _GlowCircle({required this.size, required this.color});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }

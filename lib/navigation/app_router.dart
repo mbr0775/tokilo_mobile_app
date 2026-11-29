@@ -20,7 +20,6 @@ import '../features/chat/screens/chat_screen.dart';
 import '../features/notifications/screens/notifications_screen.dart';
 import '../features/portfolio/screens/portfolio_screen.dart';
 
-import '../admin/navigation/admin_router.dart';
 import 'bottom_nav_shell.dart';
 import 'auth_router_refresh.dart';
 import '../core/services/auth_callback_service.dart';
@@ -62,9 +61,7 @@ class AppRouter {
       }
       if (loc == '/reset-password' &&
           (session == null || !_authRefresh.passwordRecoveryActive)) {
-        return session == null
-            ? '/login'
-            : (isAdminUser() ? '/admin/dashboard' : '/feed');
+        return session == null ? '/login' : '/feed';
       }
 
       final bool isAuthRoute =
@@ -73,8 +70,6 @@ class AppRouter {
           loc == '/forgot-password' ||
           loc == '/splash' ||
           loc == '/onboarding';
-
-      final bool isAdminRoute = loc.startsWith('/admin');
 
       // Allow splash and onboarding to load normally.
       // Your SplashScreen / OnboardingScreen can handle their own timing.
@@ -87,20 +82,15 @@ class AppRouter {
         return '/splash';
       }
 
-      // If user is not logged in, block admin pages.
-      if (session == null && isAdminRoute) {
-        return '/splash';
-      }
-
       // If logged in and trying to access auth screens,
       // redirect to correct dashboard.
       if (session != null && isAuthRoute) {
-        return isAdminUser() ? '/admin/dashboard' : '/feed';
+        return '/feed';
       }
 
-      // If non-admin tries admin page, redirect to Feed.
-      if (session != null && isAdminRoute && !isAdminUser()) {
-        return '/feed';
+      // Old admin links never expose management screens in the customer app.
+      if (state.uri.path == '/admin' || state.uri.path.startsWith('/admin/')) {
+        return '/home';
       }
 
       return null;
@@ -146,9 +136,6 @@ class AppRouter {
       // Portfolio / project showcase opens outside bottom navigation.
       // Feed cards can navigate here using context.go('/portfolio').
       GoRoute(path: '/portfolio', builder: (_, __) => const PortfolioScreen()),
-
-      // Admin routes.
-      ...adminRoutes,
 
       // Main user app with bottom navigation.
       // Bottom order:

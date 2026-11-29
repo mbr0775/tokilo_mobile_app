@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../admin/navigation/admin_router.dart';
 import '../../../core/widgets/tokilo_motion.dart';
 import '../../../core/widgets/studio_ui.dart';
 import '../models/feed_post_model.dart';
@@ -275,7 +274,7 @@ class _FeedScreenState extends State<FeedScreen> {
   }
 
   void _openChat() {
-    context.push(isAdminUser() ? '/admin/messages' : '/chat');
+    context.push('/chat');
   }
 
   @override

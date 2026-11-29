@@ -692,7 +692,7 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Add pricing packages from the Admin Panel.',
+              'Please check back later or request a custom solution.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColors.textSecondary,

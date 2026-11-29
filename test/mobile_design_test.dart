@@ -28,9 +28,7 @@ import 'package:tokilo/features/portfolio/screens/portfolio_screen.dart';
 import 'package:tokilo/features/profile/screens/profile_screen.dart';
 import 'package:tokilo/features/projects/screens/project_pricing_screen.dart';
 import 'package:tokilo/navigation/bottom_nav_shell.dart';
-import 'package:tokilo/admin/screens/admin_dashboard_screen.dart';
-import 'package:tokilo/features/chat/screens/admin_conversations_screen.dart';
-import 'package:tokilo/admin/constants/admin_constants.dart';
+import 'package:tokilo/core/constants/support_identity.dart';
 
 // Isolated fixtures only. No production Supabase HTTP request is sent.
 const userId = '00000000-0000-0000-0000-000000000001';
@@ -237,14 +235,6 @@ void main() {
   GoRouter routerFor(String path) => GoRouter(
     initialLocation: path,
     routes: [
-      GoRoute(
-        path: '/admin/dashboard',
-        builder: (_, _) => const AdminDashboardScreen(),
-      ),
-      GoRoute(
-        path: '/admin/messages',
-        builder: (_, _) => const AdminConversationsScreen(),
-      ),
       GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(
@@ -324,8 +314,6 @@ void main() {
 
   for (final size in [(390.0, 844.0, 1.0), (360.0, 640.0, 1.4)]) {
     for (final path in [
-      '/admin/dashboard',
-      '/admin/messages',
       '/home',
       '/feed',
       '/profile',
@@ -431,14 +419,14 @@ void main() {
   });
 
   testWidgets(
-    'admin support shortcut opens the inbox instead of a customer chat',
+    'support operator cannot open a customer management inbox in the mobile app',
     (tester) async {
       final session = Supabase.instance.client.auth.currentSession!.toJson();
       final user = Map<String, dynamic>.from(session['user'] as Map);
       await Supabase.instance.client.auth.setInitialSession(
         jsonEncode({
           ...session,
-          'user': {...user, 'email': AdminConstants.adminEmail},
+          'user': {...user, 'email': SupportIdentity.email},
         }),
       );
       final router = routerFor('/profile');
@@ -447,8 +435,11 @@ void main() {
       await tester.ensureVisible(find.text('Help & support'));
       await tester.tap(find.text('Help & support'));
       await settle(tester);
-      expect(find.byType(AdminConversationsScreen), findsOneWidget);
-      expect(find.byType(ChatScreen), findsNothing);
+      expect(find.byType(ChatScreen), findsOneWidget);
+      expect(
+        find.textContaining('separate web admin workspace'),
+        findsOneWidget,
+      );
       expect(
         requests.where(
           (r) => r.method == 'POST' && r.url.path.endsWith('conversations'),
@@ -579,22 +570,6 @@ void main() {
     await settle(tester);
     expect(find.text('02 / 02'), findsOneWidget);
     expect(find.text('Second project'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    debugNetworkImageHttpClientProvider = null;
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.runAsync(() => Supabase.instance.client.realtime.disconnect());
-  });
-
-  testWidgets('admin menu can return to client home', (tester) async {
-    final router = routerFor('/admin/dashboard');
-    addTearDown(router.dispose);
-    await render(tester, router, width: 360, height: 640, scale: 1.4);
-    await tester.tap(find.byTooltip('Open workspace menu'));
-    await settle(tester);
-    expect(find.text('YOUR WORKSPACE'), findsOneWidget);
-    await tester.tap(find.text('Client home'));
-    await settle(tester);
-    expect(find.byType(HomeScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
     debugNetworkImageHttpClientProvider = null;
     await tester.pumpWidget(const SizedBox.shrink());

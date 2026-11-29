@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../admin/navigation/admin_router.dart';
 import '../../../core/constants/app_colors.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -64,11 +63,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     // User already logged in
     if (session != null) {
-      if (isAdminUser()) {
-        context.go('/admin/dashboard');
-      } else {
-        context.go('/home');
-      }
+      context.go('/home');
       return;
     }
 
